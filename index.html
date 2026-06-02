@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dr. Riadh Ben Abdelhamid — Heidelberg University</title>
+  <meta name="description" content="Postdoctoral Researcher & Lecturer at Heidelberg University. RISC-V many-core architectures, FPGA overlays, SPARKLE, BRISKI." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <!-- Apply the saved/system theme before first paint to avoid a flash -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        var prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+        document.documentElement.dataset.theme = saved || (prefersLight ? "light" : "dark");
+      } catch (e) {}
+    })();
+  </script>
+
+  <style>
+    /* ---- Theme palettes ---- */
+    /* Dark (default) */
+    :root {
+      --bg: #020408;
+      --bg-grad-1: #0a1628;
+      --bg-grad-2: #060d18;
+      --accent: #4af5d4;
+      --accent-rgb: 74,245,212;
+      --heading: #e8edf5;
+      --emphasis: #c8d7f0;
+      --ink-rgb: 222,232,248;
+      --blue-rgb: 100,140,255;
+      --surface-rgb: 255,255,255;
+      --nav-rgb: 6,13,24;
+      --card-1: #111d30;
+      --card-2: #0a1220;
+    }
+    /* Light */
+    [data-theme="light"] {
+      --bg: #eef1f6;
+      --bg-grad-1: #f4f8fc;
+      --bg-grad-2: #e6edf5;
+      --accent: #0c8a76;
+      --accent-rgb: 12,138,118;
+      --heading: #0c1726;
+      --emphasis: #16273d;
+      --ink-rgb: 28,38,54;
+      --blue-rgb: 67,97,190;
+      --surface-rgb: 15,23,42;
+      --nav-rgb: 255,255,255;
+      --card-1: #dde6ef;
+      --card-2: #eef3f8;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body, #root { min-height: 100vh; }
+    body { background: var(--bg); overflow-x: hidden; }
+
+    /* Smooth theme cross-fade (inline `transition: all` on interactive
+       elements takes precedence; this covers static text/surfaces) */
+    #root, #root * { transition: background-color 0.4s ease, border-color 0.4s ease, color 0.4s ease, fill 0.4s ease, box-shadow 0.4s ease; }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(var(--accent-rgb),0.15); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(var(--accent-rgb),0.3); }
+
+    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes scanIn { from { opacity: 0; transform: scaleX(0); } to { opacity: 0.15; transform: scaleX(1); } }
+    @keyframes pulse { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+  <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+  <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.26.2/babel.min.js"></script>
+
+  <script type="text/babel">
+const { useState, useEffect } = React;
+
+// ============================================================================
+// Constants & data
+// ============================================================================
+
+const PAGES = ["About", "Research", "Publications", "Awards", "Breakthroughs", "Talks", "Contact"];
+const FPL2025_DOI = "https://doi.ieeecomputersociety.org/10.1109/FPL68686.2025.00046";
+
+const PUBLICATIONS = [
+  { title: "A 1-GHz RISC-V Soft-Core Processor", venue: "IEEE FPL 2026", year: 2026, accepted: true, authors: "R. Ben Abdelhamid, D. Koch", abstract: "This paper presents a RISC-V soft-core processor that sustains a 1 GHz clock frequency on FPGA — the first soft-core processor to reach gigahertz operation on any FPGA technology. The design is an evolution of BRISKI, aggressively optimized and tuned for the latest Versal FPGA family through deep pipelining and a resource-efficient micro-architecture tailored to the Versal fabric. Accepted to the 36th International Conference on Field-Programmable Logic and Applications (FPL 2026).", doi: "", tags: ["RISC-V", "Soft-Core", "1 GHz", "Versal", "FPL"] },
+  { title: "Design Space Exploration of Fast RISC-V Processors for Scalable Kilo-Core FPGA Systems", venue: "IEEE FPL 2025", year: 2025, authors: "R. Ben Abdelhamid, V. Válek, K. Klein, D. Koch", abstract: "This paper presents the next evolution of the SPARKLE architecture, achieving 512,000 MIPS with record-breaking clock frequencies, the highest thread count (16,384 at 500 MHz), and the fastest clocked kilo-core design ever implemented on any FPGA device.", doi: "10.1109/FPL68686.2025.00046", tags: ["RISC-V", "Many-Core", "FPL", "Record"] },
+  { title: "SPARKLE: A 1,024-Core/16,384-Thread Single FPGA Many-Core RISC-V Barrel Processor Overlay", venue: "IEEE ASAP 2024", year: 2024, authors: "R. Ben Abdelhamid, V. Válek, D. Koch", abstract: "This paper presents SPARKLE, a massively parallel many-core overlay architecture that integrates 1,024 RISC-V barrel processor cores with 16,384 interleaved hardware threads on a single Xilinx VU9P FPGA, delivering a peak throughput of 400 billion instructions per second (GIPS).", doi: "10.1109/ASAP61560.2024.00032", tags: ["RISC-V", "Many-Core", "FPGA"] },
+  { title: "BRISKI: A RISC-V Barrel Processor Approach for Higher Throughput with Less Resource Tax", venue: "IEEE MCSoC 2024", year: 2024, authors: "R. Ben Abdelhamid, D. Koch", abstract: "BRISKI (Barrel RISC-V for Kilo-core Implementations) is a fast and compact RISC-V barrel processor core designed to maximize throughput and compute density, enabling kilo-core many-core designs on FPGAs without sacrificing per-thread performance.", doi: "10.1109/MCSoC64144.2024.00092", tags: ["RISC-V", "Barrel Processor", "HPC"] },
+  { title: "SPARKLE: 400 RISC-V GIPS with 1,024 Barrel Processors on a Single Datacenter FPGA Card", venue: "IEEE MCSoC 2024", year: 2024, authors: "R. Ben Abdelhamid, V. Válek, D. Koch", abstract: "An extended presentation of the SPARKLE architecture demonstrating 400 GIPS sustained throughput using 1,024 barrel processor cores on a single datacenter-grade FPGA card.", doi: "10.1109/MCSoC64144.2024", tags: ["Many-Core", "Datacenter", "FPGA"] },
+  { title: "Systolic Array-Based Many-Core Processor with Simultaneous Dual-Instruction Issuance", venue: "ACM HEART 2024", year: 2024, authors: "Y. Tan, M. Nishimura, R. Ben Abdelhamid, B. Guo, Q. Gao, Y. Yamaguchi", abstract: "A novel systolic array-based many-core processor architecture that supports simultaneous dual-instruction issuance, improving instruction-level parallelism and overall computational throughput.", doi: "10.1145/HEART2024", tags: ["Systolic Array", "Many-Core", "ILP"] },
+  { title: "Scalable Dual-Instruction Multiple-Data Processing on an Efficient Systolic-Array Architecture", venue: "IEEE IPDPS Workshops 2024", year: 2024, authors: "Y. Tan, R. Ben Abdelhamid, B. Guo, Q. Gao, M. Nishimura, Y. Yamaguchi", abstract: "A scalable dual-instruction multiple-data (DIMD) processing paradigm implemented on an efficient systolic-array architecture, enabling fine-grained parallelism across multiple data streams.", doi: "10.1109/IPDPSW2024", tags: ["DIMD", "Systolic Array", "Parallelism"] },
+  { title: "Quantitative Study of Floating-Point Precision on Modern FPGAs", venue: "ACM HEART 2023", year: 2023, authors: "R. Ben Abdelhamid, G. Kuwazawa, Y. Yamaguchi", abstract: "A comprehensive quantitative analysis of floating-point precision trade-offs on modern FPGAs, exploring how custom-width exponent and fraction fields can be leveraged for transprecision computing.", doi: "10.1145/3597031.3597042", tags: ["Floating-Point", "FPGA", "Transprecision"] },
+  { title: "A Scalable Many-Core Overlay Architecture on an HBM2-Enabled Multi-Die FPGA", venue: "ACM TRETS", year: 2023, authors: "R. Ben Abdelhamid, Y. Yamaguchi, T. Boku", abstract: "A scalable many-core overlay architecture targeting HBM2-enabled multi-die FPGAs, demonstrating how high-bandwidth memory can be exploited to build efficient massively parallel soft processor systems.", doi: "10.1145/3576200", tags: ["HBM2", "Overlay", "Multi-Die FPGA"] },
+  { title: "Packed SIMD Vectorization of the DRAGON2-CB", venue: "IEEE MCSoC 2022", year: 2022, authors: "R. Ben Abdelhamid, Y. Yamaguchi", abstract: "An investigation into packed SIMD vectorization techniques applied to the DRAGON2-CB computational biology workload on reconfigurable architectures.", doi: "10.1109/MCSoC2022", tags: ["SIMD", "Vectorization", "CompBio"] },
+  { title: "A Highly-Efficient and Tightly-Connected Many-Core Overlay Architecture", venue: "IEEE Access", year: 2021, authors: "R. Ben Abdelhamid, Y. Yamaguchi, T. Boku", abstract: "A highly-efficient many-core overlay architecture with a tightly-connected network-on-chip topology on FPGA platforms.", doi: "10.1109/ACCESS.2021.3076073", tags: ["Many-Core", "NoC", "Overlay"] },
+  { title: "A Block-Based Systolic Array on an HBM2 FPGA for DNA Sequence Alignment", venue: "ARC 2020", year: 2020, authors: "R. Ben Abdelhamid, Y. Yamaguchi", abstract: "A block-based systolic array on an HBM2-equipped FPGA for accelerating DNA sequence alignment using the Smith-Waterman algorithm.", doi: "10.1007/978-3-030-44534-8_23", tags: ["Systolic Array", "Bioinformatics", "HBM2"] },
+  { title: "Condensing an Overload of Parallel Computing Ingredients into a Single Architecture Recipe", venue: "IEEE ASAP 2020", year: 2020, authors: "R. Ben Abdelhamid, Y. Yamaguchi, T. Boku", abstract: "A design methodology for combining diverse parallel computing paradigms into a unified architecture on modern FPGA platforms.", doi: "10.1109/ASAP49362.2020.00015", tags: ["Heterogeneous", "Parallel Computing", "FPGA"] },
+  { title: "MITRACA: Manycore Interlinked Torus Reconfigurable Accelerator Architecture", venue: "IEEE ASAP 2019", year: 2019, authors: "R. Ben Abdelhamid, Y. Yamaguchi, T. Boku", abstract: "MITRACA introduces a manycore architecture with an interlinked torus topology for reconfigurable accelerator design on FPGAs.", doi: "10.1109/ASAP.2019.00-43", tags: ["MITRACA", "Torus", "Accelerator"] },
+  { title: "MITRACA: A Next-Gen Heterogeneous Architecture", venue: "IEEE MCSoC 2019", year: 2019, authors: "R. Ben Abdelhamid, Y. Yamaguchi, T. Boku", abstract: "MITRACA as a next-generation heterogeneous architecture bridging FPGA-based accelerators with general-purpose processing.", doi: "10.1109/MCSoC.2019.00053", tags: ["MITRACA", "Heterogeneous", "FPGA"] },
+];
+
+const PROJECTS = [
+  { title: "SPARKLE Architecture", status: "Active", description: "A massively parallel many-core overlay featuring 1,024 RISC-V barrel processor cores and 16,384 hardware threads on a single VU9P FPGA, delivering 512,000 MIPS.", icon: "◈" },
+  { title: "BRISKI Processor Core", status: "Active", description: "Barrel RISC-V for Kilo-core Implementations — the first softcore to reach 1 GHz on FPGA. Open-source on GitHub.", icon: "⬡" },
+  { title: "HeiChips Summer School", status: "Annual", description: "Co-organizer and Instructor at the HeiChips Summer School (formerly FPGA Ignite) at Heidelberg University. A one-week program covering open-source chip design, RISC-V customization, barrel processor design, and many-core overlays, culminating in a hackathon to tape out custom chips on IHP 130nm.", icon: "◉", isHeiChips: true },
+];
+
+const BREAKTHROUGHS = [
+  { record: "Fastest RISC-V Softcore in the World", detail: "First ever softcore processor to hit 1 GHz clock operation on any FPGA technology.", link: "https://github.com/riadhbenabdelhamid/BRISKI", linkLabel: "BRISKI on GitHub", ref: "R. Ben Abdelhamid & D. Koch, \"A 1-GHz RISC-V Soft-Core Processor,\" IEEE FPL 2026 (accepted)", icon: "⚡", metric: "1 GHz", metricLabel: "Clock Speed" },
+  { record: "Highest Thread Count on Any FPGA", detail: "16,384 hardware threads running at 500 MHz clock on a single FPGA device.", link: FPL2025_DOI, linkLabel: "FPL 2025 Paper", icon: "◈", metric: "16,384", metricLabel: "HW Threads @ 500 MHz" },
+  { record: "Highest Peak Throughput on Any Manycore Soft Processor", detail: "512,000 RISC-V MIPS — the highest throughput ever achieved on any manycore soft processor implementation.", link: FPL2025_DOI, linkLabel: "FPL 2025 Paper", icon: "▲", metric: "512,000", metricLabel: "MIPS" },
+  { record: "Fastest Clocked Kilo-Core Design on Any FPGA", detail: "The fastest clocked kilo-core processor design ever implemented on any FPGA device.", link: FPL2025_DOI, linkLabel: "FPL 2025 Paper", icon: "⬡", metric: "500 MHz", metricLabel: "across all 1,024 Cores" },
+];
+
+const TALKS = [
+  { title: "Invited Talk — IEICE FIT 2023", venue: "Forum on Information Technology 2023, Japan", year: 2023, description: "Invited presentation at the IEICE Forum on Information Technology (FIT 2023) in Japan, presenting research on FPGA-based many-core overlay architectures.", link: "https://www.ieice.org/publications/conference-FIT-DVDs/FIT2023/data/html/event/event_TCS5-2.html", linkLabel: "FIT 2023 Program" },
+  { title: "Invited Talk — SPARKLE: Massively Parallel RISC-V on FPGA", venue: "HiPEAC WRC 2025, Barcelona", year: 2025, description: "Invited talk at the HiPEAC Workshop on Reconfigurable Computing (WRC'2025) in Barcelona, presenting the SPARKLE architecture.", link: "https://www.hipeac.net/events/sessions/8177/wrc-workshop-reconfigurable-computing/", linkLabel: "WRC 2025 Session" },
+  { title: "Invited Talk — BRISKI: The Fastest RISC-V Softcore", venue: "HiPEAC WRC 2025, Barcelona", year: 2025, description: "Invited talk at WRC'2025 presenting BRISKI, the first RISC-V softcore to reach 1 GHz on FPGA.", link: "https://www.hipeac.net/events/sessions/8177/wrc-workshop-reconfigurable-computing/", linkLabel: "WRC 2025 Session" },
+];
+
+// ============================================================================
+// Background & decorative elements
+// ============================================================================
+
+function GridBackground() {
+  return (
+    <div style={{ position: "fixed", inset: 0, zIndex: 0, overflow: "hidden", background: "radial-gradient(ellipse at 30% 20%, var(--bg-grad-1) 0%, var(--bg-grad-2) 50%, var(--bg) 100%)" }}>
+      <svg width="100%" height="100%" style={{ position: "absolute", opacity: 0.06 }}>
+        <defs>
+          <pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse">
+            <path d="M 60 0 L 0 0 0 60" fill="none" style={{ stroke: "var(--accent)" }} strokeWidth="0.5" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#grid)" />
+      </svg>
+      <div style={{ position: "absolute", top: "15%", left: "60%", width: 500, height: 500, background: "radial-gradient(circle, rgba(var(--accent-rgb),0.04) 0%, transparent 70%)", borderRadius: "50%", filter: "blur(60px)", animation: "pulse 8s ease-in-out infinite" }} />
+      <div style={{ position: "absolute", top: "60%", left: "15%", width: 400, height: 400, background: "radial-gradient(circle, rgba(var(--blue-rgb),0.03) 0%, transparent 70%)", borderRadius: "50%", filter: "blur(80px)", animation: "pulse 12s ease-in-out infinite reverse" }} />
+    </div>
+  );
+}
+
+function ScanLine({ delay = 0 }) {
+  return <div style={{ height: 1, width: "100%", background: "linear-gradient(90deg, transparent 0%, var(--accent) 50%, transparent 100%)", opacity: 0.15, margin: "32px 0", animation: `scanIn 1.5s ease ${delay}s both` }} />;
+}
+
+// ============================================================================
+// Navigation
+// ============================================================================
+
+function Nav({ active, setActive, theme, toggleTheme }) {
+  return (
+    <nav style={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 100, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 clamp(24px, 5vw, 80px)", height: 72, background: "rgba(var(--nav-rgb),0.7)", backdropFilter: "blur(20px)", borderBottom: "1px solid rgba(var(--accent-rgb),0.08)" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, letterSpacing: 4, color: "var(--accent)", textTransform: "uppercase" }}>Dr. Riadh Ben Abdelhamid</span>
+        <span style={{ display: "inline-block", width: 6, height: 6, borderRadius: "50%", background: "var(--accent)", boxShadow: "0 0 8px var(--accent)", animation: "pulse 2s ease-in-out infinite" }} />
+      </div>
+      <div style={{ display: "flex", alignItems: "center", gap: 4, flexWrap: "wrap" }}>
+        {PAGES.map((p) => (
+          <button
+            key={p}
+            onClick={() => setActive(p)}
+            style={{ background: active === p ? "rgba(var(--accent-rgb),0.1)" : "transparent", border: active === p ? "1px solid rgba(var(--accent-rgb),0.3)" : "1px solid transparent", color: active === p ? "var(--accent)" : "rgba(var(--ink-rgb),0.5)", fontFamily: "'JetBrains Mono', monospace", fontSize: 10, fontWeight: 700, letterSpacing: 1.5, textTransform: "uppercase", padding: "8px 12px", borderRadius: 4, cursor: "pointer", transition: "all 0.3s ease" }}
+            onMouseEnter={(e) => { if (active !== p) e.target.style.color = "var(--emphasis)"; }}
+            onMouseLeave={(e) => { if (active !== p) e.target.style.color = "rgba(var(--ink-rgb),0.5)"; }}
+          >{p}</button>
+        ))}
+        <button
+          onClick={toggleTheme}
+          aria-label="Toggle light and dark theme"
+          title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+          style={{ background: "transparent", border: "1px solid rgba(var(--accent-rgb),0.2)", color: "var(--accent)", fontSize: 13, lineHeight: 1, width: 34, height: 30, marginLeft: 6, borderRadius: 4, cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", transition: "all 0.3s ease" }}
+          onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(var(--accent-rgb),0.1)"; }}
+          onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
+        >{theme === "dark" ? "☀" : "☾"}</button>
+      </div>
+    </nav>
+  );
+}
+
+// ============================================================================
+// Shared UI primitives
+// ============================================================================
+
+function Section({ children, delay = 0 }) {
+  return <div style={{ animation: `fadeSlideUp 0.8s ease ${delay}s both` }}>{children}</div>;
+}
+
+function Label({ children }) {
+  return <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, letterSpacing: 3, color: "var(--accent)", textTransform: "uppercase", display: "block", marginBottom: 12 }}>{children}</span>;
+}
+
+function Tag({ children }) {
+  return <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, letterSpacing: 1.5, color: "rgba(var(--accent-rgb),0.7)", textTransform: "uppercase", border: "1px solid rgba(var(--accent-rgb),0.15)", borderRadius: 3, padding: "3px 10px", display: "inline-block" }}>{children}</span>;
+}
+
+function Lnk({ href, children, accent }) {
+  return <a href={href} target="_blank" rel="noopener noreferrer" style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, letterSpacing: 2, color: accent ? "var(--accent)" : "rgba(var(--ink-rgb),0.5)", textDecoration: "none", textTransform: "uppercase" }} onMouseEnter={(e) => e.target.style.textDecoration = "underline"} onMouseLeave={(e) => e.target.style.textDecoration = "none"}>{children}</a>;
+}
+
+function StatsRow() {
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 16, margin: "32px 0", maxWidth: 400 }}>
+      {[{ label: "Publications", value: "18+" }, { label: "Citations", value: "80+" }].map((s) => (
+        <div key={s.label} style={{ padding: "20px 16px", textAlign: "center", background: "rgba(var(--accent-rgb),0.02)", border: "1px solid rgba(var(--accent-rgb),0.08)", borderRadius: 4 }}>
+          <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 28, fontWeight: 600, color: "var(--accent)", lineHeight: 1 }}>{s.value}</div>
+          <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 9, letterSpacing: 2, color: "rgba(var(--ink-rgb),0.35)", textTransform: "uppercase", marginTop: 8 }}>{s.label}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ============================================================================
+// Page: About
+// ============================================================================
+
+function AboutPage() {
+  return (
+    <div style={{ maxWidth: 900, margin: "0 auto" }}>
+      <Section delay={0.1}>
+        <Label>// Identity</Label>
+        <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(42px, 6vw, 72px)", fontWeight: 400, color: "var(--heading)", lineHeight: 1.1, margin: 0 }}>Riadh<br /><span style={{ color: "var(--accent)" }}>Ben Abdelhamid</span></h1>
+        <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 13, letterSpacing: 1, color: "rgba(var(--ink-rgb),0.45)", marginTop: 12 }}>Doctor of Philosophy in Engineering. · Postdoctoral Researcher & Lecturer</p>
+      </Section>
+      <StatsRow />
+      <ScanLine delay={0.4} />
+      <Section delay={0.5}>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 60, alignItems: "start" }}>
+          <div>
+            <Label>// Bio</Label>
+            <p style={{ fontFamily: "'Source Serif 4', serif", fontSize: 16, lineHeight: 1.85, color: "rgba(var(--ink-rgb),0.75)", margin: 0 }}>I am a Postdoctoral Researcher and Lecturer at <span style={{ color: "var(--emphasis)" }}>Heidelberg University</span>, working within the <span style={{ color: "var(--emphasis)" }}>Novel Computing Technologies group</span> at the Institut für Technische Informatik (ZITI). My research focuses on many-core processor architectures, RISC-V overlay systems, and high-performance reconfigurable computing, and I have recently focused more on the intersection of agentic AI and reconfigurable computing.</p>
+            <p style={{ fontFamily: "'Source Serif 4', serif", fontSize: 16, lineHeight: 1.85, color: "rgba(var(--ink-rgb),0.75)", marginTop: 20 }}>I received my <span style={{ color: "var(--accent)" }}>Ph.D. in Engineering</span> (Computer Science) from the <span style={{ color: "var(--emphasis)" }}>University of Tsukuba</span>, Japan, in 2023, and my Master's degree from the same institution in 2020. I was a recipient of the Japanese Government <span style={{ color: "var(--accent)" }}>MEXT Scholarship</span> in 2017. Prior to my doctoral studies, I worked as a subcontractor FPGA engineer at <span style={{ color: "var(--emphasis)" }}>Synopsys Inc.</span> on their flagship FPGA emulation system, ZEBU.</p>
+            <p style={{ fontFamily: "'Source Serif 4', serif", fontSize: 16, lineHeight: 1.85, color: "rgba(var(--ink-rgb),0.75)", marginTop: 20 }}>At Heidelberg, I designed the <span style={{ color: "var(--accent)" }}>SPARKLE architecture</span> — a massively parallel overlay with 1,024 RISC-V barrel processor cores and 16,384 interleaved hardware threads, delivering 512,000 MIPS on a single FPGA. I am also the inventor of <span style={{ color: "var(--accent)" }}>BRISKI</span>, the first RISC-V softcore to reach 1 GHz on FPGA.</p>
+            <div style={{ display: "flex", gap: 12, marginTop: 32, flexWrap: "wrap" }}>
+              <a href="https://scholar.google.com/citations?user=ox7FJ7gAAAAJ&hl=en" target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: 10, fontFamily: "'JetBrains Mono', monospace", fontSize: 12, letterSpacing: 2, color: "var(--accent)", textDecoration: "none", textTransform: "uppercase", padding: "12px 28px", border: "1px solid rgba(var(--accent-rgb),0.3)", borderRadius: 4, transition: "all 0.3s" }} onMouseEnter={(e) => { e.target.style.background = "rgba(var(--accent-rgb),0.1)"; }} onMouseLeave={(e) => { e.target.style.background = "transparent"; }}>Google Scholar ↗</a>
+            </div>
+          </div>
+          <div>
+            <div style={{ width: "100%", aspectRatio: "3/4", borderRadius: 6, background: "linear-gradient(160deg, var(--card-1) 0%, var(--card-2) 100%)", border: "1px solid rgba(var(--accent-rgb),0.1)", display: "flex", alignItems: "center", justifyContent: "center", position: "relative", overflow: "hidden" }}>
+              <div style={{ position: "absolute", inset: 0, background: "repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(var(--accent-rgb),0.015) 3px, rgba(var(--accent-rgb),0.015) 4px)" }} />
+              <img src="me.jpg" alt="Riadh Ben Abdelhamid" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+            </div>
+            <div style={{ marginTop: 24, padding: "20px 24px", background: "rgba(var(--accent-rgb),0.03)", border: "1px solid rgba(var(--accent-rgb),0.08)", borderRadius: 4 }}>
+              <Label>// Coordinates</Label>
+              <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12, lineHeight: 2.2, color: "rgba(var(--ink-rgb),0.6)" }}>
+                <div>Heidelberg University — ZITI</div><div>Novel Computing Technologies</div>
+                <div style={{ color: "rgba(var(--accent-rgb),0.6)", marginTop: 4 }}>riadh.benabdelhamid@ziti.uni-heidelberg.de</div>
+              </div>
+            </div>
+            <div style={{ marginTop: 12, padding: "16px 24px", background: "rgba(var(--blue-rgb),0.03)", border: "1px solid rgba(var(--blue-rgb),0.08)", borderRadius: 4 }}>
+              <Label>// Education</Label>
+              <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, lineHeight: 2.2, color: "rgba(var(--ink-rgb),0.55)" }}>
+                <div><span style={{ color: "rgba(var(--accent-rgb),0.5)" }}>PhD</span> — Univ. of Tsukuba, 2023 (MEXT Scholar)</div>
+                <div><span style={{ color: "rgba(var(--accent-rgb),0.5)" }}>MSc</span> — Univ. of Tsukuba, 2020 (MEXT Scholar)</div>
+                <div><span style={{ color: "rgba(var(--accent-rgb),0.5)" }}>Eng</span> — National School of Engineering of Tunis, 2010</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </Section>
+    </div>
+  );
+}
+
+// ============================================================================
+// Page: Research
+// ============================================================================
+
+function ResearchPage() {
+  const [hovered, setHovered] = useState(null);
+  return (
+    <div style={{ maxWidth: 900, margin: "0 auto" }}>
+      <Section delay={0.1}>
+        <Label>// Research Focus</Label>
+        <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(36px, 5vw, 56px)", fontWeight: 400, color: "var(--heading)", lineHeight: 1.15, margin: 0 }}>Many-core <span style={{ color: "var(--accent)" }}>architectures</span><br />on <span style={{ color: "var(--accent)" }}>reconfigurable</span> silicon</h1>
+        <p style={{ fontFamily: "'Source Serif 4', serif", fontSize: 17, lineHeight: 1.8, color: "rgba(var(--ink-rgb),0.65)", maxWidth: 650, marginTop: 24 }}>My research explores the design of massively parallel processor architectures on FPGAs, with a focus on RISC-V barrel processors, overlay systems, high-bandwidth memory integration, and novel interconnect topologies.</p>
+      </Section>
+      <ScanLine delay={0.4} />
+      <Section delay={0.5}>
+        <Label>// Active Projects</Label>
+        <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: 8 }}>
+          {PROJECTS.map((p, i) => (
+            <div key={i} onMouseEnter={() => setHovered(i)} onMouseLeave={() => setHovered(null)} style={{ padding: "32px 36px", background: hovered === i ? "rgba(var(--accent-rgb),0.04)" : "rgba(var(--surface-rgb),0.01)", border: `1px solid ${hovered === i ? "rgba(var(--accent-rgb),0.2)" : "rgba(var(--accent-rgb),0.06)"}`, borderRadius: 6, cursor: "default", transition: "all 0.4s ease", transform: hovered === i ? "translateX(4px)" : "none" }}>
+              <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between" }}>
+                <div style={{ flex: 1 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 12 }}>
+                    <span style={{ fontSize: 20, color: "var(--accent)", opacity: 0.6 }}>{p.icon}</span>
+                    <h3 style={{ fontFamily: "'Source Serif 4', serif", fontSize: 20, fontWeight: 600, color: "var(--heading)", margin: 0 }}>{p.title}</h3>
+                    {p.isHeiChips && <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 9, color: "rgba(var(--ink-rgb),0.35)", fontStyle: "italic" }}>(formerly FPGA Ignite)</span>}
+                  </div>
+                  {p.isHeiChips && <div style={{ marginLeft: 34, marginBottom: 8, fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: "rgba(var(--accent-rgb),0.6)" }}>Role: Co-organizer & Instructor</div>}
+                  <p style={{ fontFamily: "'Source Serif 4', serif", fontSize: 15, lineHeight: 1.75, color: "rgba(var(--ink-rgb),0.6)", margin: "0 0 16px 34px" }}>{p.description}</p>
+                  <div style={{ marginLeft: 34, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                    {p.isHeiChips && <div style={{ display: "flex", gap: 10, marginTop: 8, width: "100%" }}><Lnk href="https://heichips.github.io/" accent>HeiChips 2025 ↗</Lnk></div>}
+                  </div>
+                </div>
+                <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, letterSpacing: 2, color: p.status === "Active" ? "var(--accent)" : "rgba(var(--ink-rgb),0.4)", textTransform: "uppercase", padding: "4px 12px", border: `1px solid ${p.status === "Active" ? "rgba(var(--accent-rgb),0.2)" : "rgba(var(--ink-rgb),0.1)"}`, borderRadius: 3, whiteSpace: "nowrap" }}>{p.status}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </Section>
+      <ScanLine delay={0.8} />
+      <Section delay={0.9}>
+        <Label>// Research Interests</Label>
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 8 }}>
+          {["Agentic AI", "Computer Architecture", "RISC-V", "FPGA Overlays", "Many-Core Processors", "Barrel Processing", "High-Bandwidth Memory", "Systolic Arrays", "Reconfigurable Computing", "Network-on-Chip", "AI Acceleration", "HPC", "Transprecision Computing"].map((t) => (
+            <span key={t} style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12, color: "rgba(var(--ink-rgb),0.5)", padding: "8px 20px", border: "1px solid rgba(var(--accent-rgb),0.08)", borderRadius: 4, transition: "all 0.3s" }} onMouseEnter={(e) => { e.target.style.borderColor = "rgba(var(--accent-rgb),0.3)"; e.target.style.color = "var(--accent)"; }} onMouseLeave={(e) => { e.target.style.borderColor = "rgba(var(--accent-rgb),0.08)"; e.target.style.color = "rgba(var(--ink-rgb),0.5)"; }}>{t}</span>
+          ))}
+        </div>
+      </Section>
+    </div>
+  );
+}
+
+// ============================================================================
+// Page: Publications
+// ============================================================================
+
+function PublicationsPage() {
+  const [expanded, setExpanded] = useState(null);
+  const [filter, setFilter] = useState("All");
+  const years = ["All", ...Array.from(new Set(PUBLICATIONS.map((p) => p.year))).sort((a, b) => b - a)];
+  const filtered = filter === "All" ? PUBLICATIONS : PUBLICATIONS.filter((p) => p.year === Number(filter));
+  return (
+    <div style={{ maxWidth: 900, margin: "0 auto" }}>
+      <Section delay={0.1}>
+        <Label>// Publications</Label>
+        <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(36px, 5vw, 56px)", fontWeight: 400, color: "var(--heading)", lineHeight: 1.15, margin: 0 }}>Selected <span style={{ color: "var(--accent)" }}>Works</span></h1>
+        <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12, color: "rgba(var(--ink-rgb),0.35)", marginTop: 10 }}>{PUBLICATIONS.length} publications · 80+ citations</p>
+      </Section>
+      <Section delay={0.3}>
+        <div style={{ display: "flex", gap: 6, marginTop: 20, marginBottom: 8, flexWrap: "wrap" }}>
+          {years.map((y) => (
+            <button key={y} onClick={() => { setFilter(String(y)); setExpanded(null); }} style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, letterSpacing: 1, color: String(y) === String(filter) ? "var(--accent)" : "rgba(var(--ink-rgb),0.4)", background: String(y) === String(filter) ? "rgba(var(--accent-rgb),0.1)" : "transparent", border: String(y) === String(filter) ? "1px solid rgba(var(--accent-rgb),0.25)" : "1px solid rgba(var(--accent-rgb),0.06)", padding: "6px 16px", borderRadius: 3, cursor: "pointer", transition: "all 0.3s" }}>{y}</button>
+          ))}
+        </div>
+      </Section>
+      <ScanLine delay={0.4} />
+      <Section delay={0.5}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+          {filtered.map((pub, i) => (
+            <div key={pub.doi || pub.title} style={{ padding: "28px 32px", cursor: "pointer", background: expanded === i ? "rgba(var(--accent-rgb),0.03)" : "transparent", borderLeft: expanded === i ? "2px solid var(--accent)" : "2px solid transparent", transition: "all 0.4s ease" }} onClick={() => setExpanded(expanded === i ? null : i)}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+                <div style={{ flex: 1, paddingRight: 20 }}>
+                  <h3 style={{ fontFamily: "'Source Serif 4', serif", fontSize: 17, fontWeight: 600, color: expanded === i ? "var(--heading)" : "rgba(var(--ink-rgb),0.8)", margin: 0, lineHeight: 1.5 }}>{pub.title}</h3>
+                  <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: "rgba(var(--ink-rgb),0.4)", marginTop: 8 }}>{pub.authors} — <span style={{ color: "rgba(var(--accent-rgb),0.5)" }}>{pub.venue}</span> ({pub.year}){pub.accepted && <span style={{ marginLeft: 10, color: "var(--accent)", border: "1px solid rgba(var(--accent-rgb),0.3)", borderRadius: 3, padding: "1px 7px", fontSize: 9, letterSpacing: 1.5, textTransform: "uppercase" }}>Accepted</span>}</div>
+                </div>
+                <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 18, color: "rgba(var(--accent-rgb),0.4)", transition: "transform 0.3s", transform: expanded === i ? "rotate(45deg)" : "rotate(0deg)", flexShrink: 0 }}>+</span>
+              </div>
+              {expanded === i && (
+                <div style={{ marginTop: 20, animation: "fadeSlideUp 0.4s ease both" }}>
+                  <p style={{ fontFamily: "'Source Serif 4', serif", fontSize: 14, lineHeight: 1.8, color: "rgba(var(--ink-rgb),0.55)", margin: 0 }}>{pub.abstract}</p>
+                  <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 16, flexWrap: "wrap" }}>
+                    {pub.tags.map((t) => <Tag key={t}>{t}</Tag>)}
+                    {pub.doi && <a href={pub.doi.startsWith("10.") ? `https://doi.org/${pub.doi}` : pub.doi} target="_blank" rel="noopener noreferrer" style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, letterSpacing: 2, color: "var(--accent)", textDecoration: "none", textTransform: "uppercase", marginLeft: "auto" }} onMouseEnter={(e) => e.target.style.textDecoration = "underline"} onMouseLeave={(e) => e.target.style.textDecoration = "none"} onClick={(e) => e.stopPropagation()}>DOI ↗</a>}
+                  </div>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </Section>
+    </div>
+  );
+}
+
+// ============================================================================
+// Page: Awards
+// ============================================================================
+
+function AwardsPage() {
+  const awards = [
+    { date: "March 24, 2023", icon: "🏅", title: "President's Award — University of Tsukuba", desc: "Awarded by the University President in recognition of outstanding academic achievements and research activities over the three-year doctoral program.", links: [{ label: "English ↗", url: "https://www.sie.tsukuba.ac.jp/eng/news_award/2023/04/12/9460/", accent: true }, { label: "日本語 ↗", url: "https://www.sie.tsukuba.ac.jp/news_award/2023/04/12/9460/" }] },
+    { date: "December 2022", icon: "📄", title: "Best Paper Award — IEEE MCSoC 2022", desc: "Awarded for \"Packed SIMD Vectorization of the DRAGON2-CB\" at the 15th IEEE MCSoC, co-authored with Assoc. Prof. Yoshiki Yamaguchi.", links: [] },
+    { date: "April 2017 — March 2023", icon: "🎌", title: "MEXT Scholarship — Japanese Ministry of Education, Culture, Sports, Science and Technology", desc: "Full scholarship from the Japanese Ministry of Education, Culture, Sports, Science and Technology (文部科学省) covering Master's and Doctoral studies at the University of Tsukuba. Acceptance rate ~5%.", links: [] },
+  ];
+  return (
+    <div style={{ maxWidth: 900, margin: "0 auto" }}>
+      <Section delay={0.1}>
+        <Label>// Recognition</Label>
+        <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(36px, 5vw, 56px)", fontWeight: 400, color: "var(--heading)", lineHeight: 1.15, margin: 0 }}>Awards & <span style={{ color: "var(--accent)" }}>Honors</span></h1>
+      </Section>
+      <ScanLine delay={0.3} />
+      <Section delay={0.4}>
+        {awards.map((a, i) => (
+          <div key={i} style={{ padding: "36px 40px", background: i === 0 ? "rgba(var(--accent-rgb),0.03)" : "rgba(var(--surface-rgb),0.01)", border: `1px solid ${i === 0 ? "rgba(var(--accent-rgb),0.12)" : "rgba(var(--accent-rgb),0.06)"}`, borderRadius: 6, marginBottom: 24 }}>
+            <div style={{ display: "flex", alignItems: "flex-start", gap: 20 }}>
+              <div style={{ width: 56, height: 56, borderRadius: 8, flexShrink: 0, background: "linear-gradient(135deg, rgba(var(--accent-rgb),0.12) 0%, rgba(var(--accent-rgb),0.02) 100%)", border: "1px solid rgba(var(--accent-rgb),0.15)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24 }}>{a.icon}</div>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, letterSpacing: 2, color: "rgba(var(--accent-rgb),0.5)", textTransform: "uppercase", marginBottom: 8 }}>{a.date}</div>
+                <h3 style={{ fontFamily: "'Source Serif 4', serif", fontSize: 22, fontWeight: 600, color: "var(--heading)", margin: "0 0 12px 0", lineHeight: 1.4 }}>{a.title}</h3>
+                <p style={{ fontFamily: "'Source Serif 4', serif", fontSize: 15, lineHeight: 1.75, color: "rgba(var(--ink-rgb),0.6)", margin: 0 }}>{a.desc}</p>
+                {a.links.length > 0 && <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 20 }}>{a.links.map((l, j) => <a key={j} href={l.url} target="_blank" rel="noopener noreferrer" style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, letterSpacing: 1.5, color: l.accent ? "var(--accent)" : "rgba(var(--ink-rgb),0.5)", textDecoration: "none", textTransform: "uppercase", padding: "8px 20px", border: `1px solid ${l.accent ? "rgba(var(--accent-rgb),0.25)" : "rgba(var(--ink-rgb),0.12)"}`, borderRadius: 4, transition: "all 0.3s" }} onMouseEnter={(e) => e.target.style.background = l.accent ? "rgba(var(--accent-rgb),0.1)" : "rgba(var(--ink-rgb),0.05)"} onMouseLeave={(e) => e.target.style.background = "transparent"}>{l.label}</a>)}</div>}
+              </div>
+            </div>
+          </div>
+        ))}
+      </Section>
+    </div>
+  );
+}
+
+// ============================================================================
+// Page: Breakthroughs
+// ============================================================================
+
+function BreakthroughsPage() {
+  const [hovered, setHovered] = useState(null);
+  return (
+    <div style={{ maxWidth: 900, margin: "0 auto" }}>
+      <Section delay={0.1}>
+        <Label>// World Records</Label>
+        <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(36px, 5vw, 56px)", fontWeight: 400, color: "var(--heading)", lineHeight: 1.15, margin: 0 }}>Engineering <span style={{ color: "var(--accent)" }}>Breakthroughs</span></h1>
+        <p style={{ fontFamily: "'Source Serif 4', serif", fontSize: 17, lineHeight: 1.8, color: "rgba(var(--ink-rgb),0.65)", maxWidth: 620, marginTop: 20 }}>Record-setting achievements in FPGA-based processor design — pushing the absolute limits of soft processor performance, thread density, and compute throughput.</p>
+      </Section>
+      <ScanLine delay={0.3} />
+      <Section delay={0.4}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+          {BREAKTHROUGHS.map((b, i) => (
+            <div key={i} onMouseEnter={() => setHovered(i)} onMouseLeave={() => setHovered(null)} style={{ borderRadius: 6, overflow: "hidden", border: `1px solid ${hovered === i ? "rgba(var(--accent-rgb),0.25)" : "rgba(var(--accent-rgb),0.08)"}`, background: hovered === i ? "rgba(var(--accent-rgb),0.04)" : "rgba(var(--surface-rgb),0.01)", transition: "all 0.4s ease", transform: hovered === i ? "translateY(-2px)" : "none", boxShadow: hovered === i ? "0 8px 32px rgba(var(--accent-rgb),0.06)" : "none" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "160px 1fr", minHeight: 140 }}>
+                <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "24px 16px", background: "rgba(var(--accent-rgb),0.04)", borderRight: "1px solid rgba(var(--accent-rgb),0.08)" }}>
+                  <span style={{ fontFamily: "'Playfair Display', serif", fontSize: 24, fontWeight: 600, color: "var(--accent)", lineHeight: 1, textAlign: "center" }}>{b.metric}</span>
+                  <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 8, letterSpacing: 2, color: "rgba(var(--accent-rgb),0.4)", textTransform: "uppercase", marginTop: 6, textAlign: "center", lineHeight: 1.4 }}>{b.metricLabel}</span>
+                </div>
+                <div style={{ padding: "28px 32px", display: "flex", flexDirection: "column", justifyContent: "center" }}>
+                  <h3 style={{ fontFamily: "'Source Serif 4', serif", fontSize: 19, fontWeight: 600, color: "var(--heading)", margin: "0 0 8px 0" }}>{b.record}</h3>
+                  <p style={{ fontFamily: "'Source Serif 4', serif", fontSize: 14, lineHeight: 1.7, color: "rgba(var(--ink-rgb),0.55)", margin: "0 0 14px 0" }}>{b.detail}</p>
+                  <Lnk href={b.link} accent>{b.linkLabel} ↗</Lnk>
+                  {b.ref && <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, lineHeight: 1.6, color: "rgba(var(--ink-rgb),0.4)", marginTop: 8, fontStyle: "italic" }}>{b.ref}</span>}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </Section>
+    </div>
+  );
+}
+
+// ============================================================================
+// Page: Talks
+// ============================================================================
+
+function TalksPage() {
+  const [hovered, setHovered] = useState(null);
+  return (
+    <div style={{ maxWidth: 900, margin: "0 auto" }}>
+      <Section delay={0.1}>
+        <Label>// Speaking</Label>
+        <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(36px, 5vw, 56px)", fontWeight: 400, color: "var(--heading)", lineHeight: 1.15, margin: 0 }}>Invited <span style={{ color: "var(--accent)" }}>Talks</span></h1>
+      </Section>
+      <ScanLine delay={0.3} />
+      <Section delay={0.4}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          {TALKS.map((t, i) => (
+            <div key={i} onMouseEnter={() => setHovered(i)} onMouseLeave={() => setHovered(null)} style={{ padding: "32px 36px", background: hovered === i ? "rgba(var(--accent-rgb),0.04)" : "rgba(var(--surface-rgb),0.01)", border: `1px solid ${hovered === i ? "rgba(var(--accent-rgb),0.2)" : "rgba(var(--accent-rgb),0.06)"}`, borderRadius: 6, transition: "all 0.4s ease", transform: hovered === i ? "translateX(4px)" : "none" }}>
+              <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, letterSpacing: 2, color: "rgba(var(--accent-rgb),0.5)", textTransform: "uppercase", marginBottom: 10 }}>{t.venue} · {t.year}</div>
+              <h3 style={{ fontFamily: "'Source Serif 4', serif", fontSize: 19, fontWeight: 600, color: "var(--heading)", margin: "0 0 10px 0", lineHeight: 1.4 }}>{t.title}</h3>
+              <p style={{ fontFamily: "'Source Serif 4', serif", fontSize: 14, lineHeight: 1.7, color: "rgba(var(--ink-rgb),0.55)", margin: "0 0 16px 0" }}>{t.description}</p>
+              <Lnk href={t.link} accent>{t.linkLabel} ↗</Lnk>
+            </div>
+          ))}
+        </div>
+      </Section>
+    </div>
+  );
+}
+
+// ============================================================================
+// Page: Contact
+// ============================================================================
+
+function ContactPage() {
+  const links = [
+    { label: "Google Scholar", handle: "Riadh Ben Abdelhamid", icon: "◉", url: "https://scholar.google.com/citations?user=ox7FJ7gAAAAJ&hl=en" },
+    { label: "LinkedIn", handle: "riadh-ben-abdelhamid", icon: "▣", url: "https://www.linkedin.com/in/riadh-ben-abdelhamid-783581aa/" },
+    { label: "GitHub", handle: "riadhbenabdelhamid", icon: "⬡", url: "https://github.com/riadhbenabdelhamid" },
+    { label: "ResearchGate", handle: "Riadh-Ben-Abdelhamid", icon: "◈", url: "https://www.researchgate.net/profile/Riadh-Ben-Abdelhamid" },
+    { label: "DBLP", handle: "Riadh Ben Abdelhamid", icon: "◎", url: "https://dblp.org/pid/248/5049.html" },
+    { label: "IEEE Xplore", handle: "Author Profile", icon: "⬢", url: "https://ieeexplore.ieee.org/author/37088453068" },
+  ];
+  const [hovered, setHovered] = useState(null);
+  return (
+    <div style={{ maxWidth: 900, margin: "0 auto" }}>
+      <Section delay={0.1}>
+        <Label>// Contact</Label>
+        <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(36px, 5vw, 56px)", fontWeight: 400, color: "var(--heading)", lineHeight: 1.15, margin: 0 }}>Let's <span style={{ color: "var(--accent)" }}>connect</span></h1>
+        <p style={{ fontFamily: "'Source Serif 4', serif", fontSize: 17, lineHeight: 1.8, color: "rgba(var(--ink-rgb),0.6)", maxWidth: 580, marginTop: 20 }}>I welcome inquiries about research collaboration, FPGA architecture design, RISC-V many-core systems, agentic AI systems, and the intersection of reconfigurable hardware and AI agents, as well as speaking engagements.</p>
+      </Section>
+      <ScanLine delay={0.4} />
+      <Section delay={0.5}>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 40, marginTop: 8 }}>
+          <div>
+            <Label>// Direct</Label>
+            <div style={{ padding: "28px 32px", background: "rgba(var(--accent-rgb),0.03)", border: "1px solid rgba(var(--accent-rgb),0.1)", borderRadius: 6 }}>
+              <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 13, lineHeight: 2.4, color: "rgba(var(--ink-rgb),0.65)" }}>
+                <div><span style={{ color: "rgba(var(--accent-rgb),0.4)", marginRight: 12 }}>email</span> riadh.benabdelhamid<br /><span style={{ marginLeft: 56 }}>@ziti.uni-heidelberg.de</span></div>
+                <div><span style={{ color: "rgba(var(--accent-rgb),0.4)", marginRight: 12 }}>dept.</span> ZITI — Technische Informatik</div>
+                <div><span style={{ color: "rgba(var(--accent-rgb),0.4)", marginRight: 12 }}>group</span> Novel Computing Technologies</div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <Label>// Profiles</Label>
+            <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+              {links.map((l, i) => (
+                <a key={l.label} href={l.url} target="_blank" rel="noopener noreferrer" onMouseEnter={() => setHovered(i)} onMouseLeave={() => setHovered(null)} style={{ display: "flex", alignItems: "center", gap: 16, padding: "12px 20px", borderRadius: 4, background: hovered === i ? "rgba(var(--accent-rgb),0.04)" : "transparent", border: `1px solid ${hovered === i ? "rgba(var(--accent-rgb),0.15)" : "transparent"}`, textDecoration: "none", transition: "all 0.3s ease", transform: hovered === i ? "translateX(6px)" : "none" }}>
+                  <span style={{ fontSize: 16, color: "var(--accent)", opacity: 0.5 }}>{l.icon}</span>
+                  <div><div style={{ fontFamily: "'Source Serif 4', serif", fontSize: 15, fontWeight: 600, color: hovered === i ? "var(--heading)" : "rgba(var(--ink-rgb),0.7)" }}>{l.label}</div><div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: "rgba(var(--ink-rgb),0.3)", marginTop: 2 }}>{l.handle}</div></div>
+                  <span style={{ marginLeft: "auto", fontFamily: "'JetBrains Mono', monospace", fontSize: 12, color: "rgba(var(--accent-rgb),0.3)", opacity: hovered === i ? 1 : 0 }}>↗</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      </Section>
+    </div>
+  );
+}
+
+// ============================================================================
+// Root application
+// ============================================================================
+
+function App() {
+  const [activePage, setActivePage] = useState("About");
+  const [mounted, setMounted] = useState(false);
+  // Initial value is set by the inline head script before paint, so read it back.
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || "dark");
+  useEffect(() => setMounted(true), []);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try { localStorage.setItem("theme", theme); } catch (e) {}
+  }, [theme]);
+  const toggleTheme = () => setTheme((t) => (t === "dark" ? "light" : "dark"));
+
+  const renderPage = () => {
+    switch (activePage) {
+      case "About": return <AboutPage />;
+      case "Research": return <ResearchPage />;
+      case "Publications": return <PublicationsPage />;
+      case "Awards": return <AwardsPage />;
+      case "Breakthroughs": return <BreakthroughsPage />;
+      case "Talks": return <TalksPage />;
+      case "Contact": return <ContactPage />;
+      default: return <AboutPage />;
+    }
+  };
+
+  return (
+    <>
+      <GridBackground />
+      <div style={{ position: "relative", zIndex: 1, minHeight: "100vh", fontFamily: "'Source Serif 4', serif", opacity: mounted ? 1 : 0, transition: "opacity 0.6s ease" }}>
+        <Nav active={activePage} setActive={setActivePage} theme={theme} toggleTheme={toggleTheme} />
+        <main style={{ paddingTop: 140, paddingBottom: 120, paddingLeft: "clamp(24px, 5vw, 80px)", paddingRight: "clamp(24px, 5vw, 80px)" }} key={activePage}>{renderPage()}</main>
+        <footer style={{ position: "relative", padding: "32px clamp(24px, 5vw, 80px)", borderTop: "1px solid rgba(var(--accent-rgb),0.06)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, letterSpacing: 2, color: "rgba(var(--ink-rgb),0.2)", textTransform: "uppercase" }}>© 2026 R. Ben Abdelhamid</span>
+        </footer>
+      </div>
+    </>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(<App />);
+  </script>
+</body>
+</html>
