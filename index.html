@@ -38,6 +38,22 @@
       --nav-rgb: 6,13,24;
       --card-1: #111d30;
       --card-2: #0a1220;
+      /* Text tiers. Alpha over the page ground carries the visual hierarchy,
+         but the same alpha reads far weaker on a light ground than a dark one,
+         so each tier is defined per theme rather than inline. */
+      --tx-1: rgba(var(--ink-rgb),0.88);
+      --tx-2: rgba(var(--ink-rgb),0.80);
+      --tx-3: rgba(var(--ink-rgb),0.74);
+      --tx-4: rgba(var(--ink-rgb),0.70);
+      --tx-5: rgba(var(--ink-rgb),0.64);
+      --tx-6: rgba(var(--ink-rgb),0.60);
+      --tx-7: rgba(var(--ink-rgb),0.55);
+      --tx-8: rgba(var(--ink-rgb),0.52);
+      --ax-1: rgba(var(--accent-rgb),0.90);
+      --ax-2: rgba(var(--accent-rgb),0.85);
+      --ax-3: rgba(var(--accent-rgb),0.80);
+      --ax-4: rgba(var(--accent-rgb),0.70);
+      --ax-5: rgba(var(--accent-rgb),0.60);
     }
     /* Light */
     [data-theme="light"] {
@@ -54,6 +70,21 @@
       --nav-rgb: 255,255,255;
       --card-1: #dde6ef;
       --card-2: #eef3f8;
+      /* Same tiers, lifted: on this ground ink needs >=0.62 and accent >=0.86
+         to clear 4.5:1, so the low end is raised while the order is kept. */
+      --tx-1: rgba(var(--ink-rgb),0.92);
+      --tx-2: rgba(var(--ink-rgb),0.86);
+      --tx-3: rgba(var(--ink-rgb),0.82);
+      --tx-4: rgba(var(--ink-rgb),0.78);
+      --tx-5: rgba(var(--ink-rgb),0.74);
+      --tx-6: rgba(var(--ink-rgb),0.70);
+      --tx-7: rgba(var(--ink-rgb),0.67);
+      --tx-8: rgba(var(--ink-rgb),0.64);
+      --ax-1: rgba(var(--accent-rgb),1);
+      --ax-2: rgba(var(--accent-rgb),0.95);
+      --ax-3: rgba(var(--accent-rgb),0.92);
+      --ax-4: rgba(var(--accent-rgb),0.88);
+      --ax-5: rgba(var(--accent-rgb),0.88);
     }
 
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
@@ -185,7 +216,7 @@ function Nav({ active, setActive, theme, toggleTheme }) {
             onClick={() => setActive(p)}
             style={{ background: active === p ? "rgba(var(--accent-rgb),0.1)" : "transparent", border: active === p ? "1px solid rgba(var(--accent-rgb),0.3)" : "1px solid transparent", color: active === p ? "var(--accent)" : "rgba(var(--ink-rgb),0.5)", fontFamily: "'JetBrains Mono', monospace", fontSize: 10, fontWeight: 700, letterSpacing: 1.5, textTransform: "uppercase", padding: "8px 12px", borderRadius: 4, cursor: "pointer", transition: "all 0.3s ease" }}
             onMouseEnter={(e) => { if (active !== p) e.target.style.color = "var(--emphasis)"; }}
-            onMouseLeave={(e) => { if (active !== p) e.target.style.color = "rgba(var(--ink-rgb),0.64)"; }}
+            onMouseLeave={(e) => { if (active !== p) e.target.style.color = "var(--tx-5)"; }}
           >{p}</button>
         ))}
         <button
@@ -214,7 +245,7 @@ function Label({ children }) {
 }
 
 function Tag({ children }) {
-  return <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, letterSpacing: 1.5, color: "rgba(var(--accent-rgb),0.9)", textTransform: "uppercase", border: "1px solid rgba(var(--accent-rgb),0.15)", borderRadius: 3, padding: "3px 10px", display: "inline-block" }}>{children}</span>;
+  return <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, letterSpacing: 1.5, color: "var(--ax-1)", textTransform: "uppercase", border: "1px solid rgba(var(--accent-rgb),0.15)", borderRadius: 3, padding: "3px 10px", display: "inline-block" }}>{children}</span>;
 }
 
 function Lnk({ href, children, accent }) {
@@ -227,7 +258,7 @@ function StatsRow() {
       {[{ label: "Publications", value: String(SCHOLAR_STATS.publications) }, { label: "Citations", value: String(SCHOLAR_STATS.citations) }].map((s) => (
         <div key={s.label} style={{ padding: "20px 16px", textAlign: "center", background: "rgba(var(--accent-rgb),0.02)", border: "1px solid rgba(var(--accent-rgb),0.08)", borderRadius: 4 }}>
           <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 28, fontWeight: 600, color: "var(--accent)", lineHeight: 1 }}>{s.value}</div>
-          <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 9, letterSpacing: 2, color: "rgba(var(--ink-rgb),0.5)", textTransform: "uppercase", marginTop: 8 }}>{s.label}</div>
+          <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 9, letterSpacing: 2, color: "var(--tx-8)", textTransform: "uppercase", marginTop: 8 }}>{s.label}</div>
         </div>
       ))}
     </div>
@@ -244,7 +275,7 @@ function AboutPage() {
       <Section delay={0.1}>
         <Label>// Identity</Label>
         <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(42px, 6vw, 72px)", fontWeight: 400, color: "var(--heading)", lineHeight: 1.1, margin: 0 }}>Riadh<br /><span style={{ color: "var(--accent)" }}>Ben Abdelhamid</span></h1>
-        <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 13, letterSpacing: 1, color: "rgba(var(--ink-rgb),0.6)", marginTop: 12 }}>Doctor of Philosophy in Engineering. · Postdoctoral Researcher & Lecturer</p>
+        <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 13, letterSpacing: 1, color: "var(--tx-6)", marginTop: 12 }}>Doctor of Philosophy in Engineering. · Postdoctoral Researcher & Lecturer</p>
       </Section>
       <StatsRow />
       <ScanLine delay={0.4} />
@@ -252,9 +283,9 @@ function AboutPage() {
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 60, alignItems: "start" }}>
           <div>
             <Label>// Bio</Label>
-            <p style={{ fontFamily: "'Source Serif 4', serif", fontSize: 16, lineHeight: 1.85, color: "rgba(var(--ink-rgb),0.88)", margin: 0 }}>I am a Postdoctoral Researcher and Lecturer at <span style={{ color: "var(--emphasis)" }}>Heidelberg University</span>, working within the <span style={{ color: "var(--emphasis)" }}>Novel Computing Technologies group</span> at the Institut für Technische Informatik (ZITI). My research focuses on many-core processor architectures, RISC-V overlay systems, and high-performance reconfigurable computing, and I have recently focused more on the intersection of agentic AI and reconfigurable computing.</p>
-            <p style={{ fontFamily: "'Source Serif 4', serif", fontSize: 16, lineHeight: 1.85, color: "rgba(var(--ink-rgb),0.88)", marginTop: 20 }}>I received my <span style={{ color: "var(--accent)" }}>Ph.D. in Engineering</span> (Computer Science) from the <span style={{ color: "var(--emphasis)" }}>University of Tsukuba</span>, Japan, in 2023, and my Master's degree from the same institution in 2020. I was a recipient of the Japanese Government <span style={{ color: "var(--accent)" }}>MEXT Scholarship</span> in 2017. Prior to my doctoral studies, I worked as a subcontractor FPGA engineer at <span style={{ color: "var(--emphasis)" }}>Synopsys Inc.</span> on their flagship FPGA emulation system, ZEBU.</p>
-            <p style={{ fontFamily: "'Source Serif 4', serif", fontSize: 16, lineHeight: 1.85, color: "rgba(var(--ink-rgb),0.88)", marginTop: 20 }}>At Heidelberg, I designed the <span style={{ color: "var(--accent)" }}>SPARKLE architecture</span> — a massively parallel overlay with 1,024 RISC-V barrel processor cores and 16,384 interleaved hardware threads, delivering 512,000 MIPS on a single FPGA. I am also the inventor of <span style={{ color: "var(--accent)" }}>BRISKI</span>, the first RISC-V softcore to reach 1 GHz on FPGA.</p>
+            <p style={{ fontFamily: "'Source Serif 4', serif", fontSize: 16, lineHeight: 1.85, color: "var(--tx-1)", margin: 0 }}>I am a Postdoctoral Researcher and Lecturer at <span style={{ color: "var(--emphasis)" }}>Heidelberg University</span>, working within the <span style={{ color: "var(--emphasis)" }}>Novel Computing Technologies group</span> at the Institut für Technische Informatik (ZITI). My research focuses on many-core processor architectures, RISC-V overlay systems, and high-performance reconfigurable computing, and I have recently focused more on the intersection of agentic AI and reconfigurable computing.</p>
+            <p style={{ fontFamily: "'Source Serif 4', serif", fontSize: 16, lineHeight: 1.85, color: "var(--tx-1)", marginTop: 20 }}>I received my <span style={{ color: "var(--accent)" }}>Ph.D. in Engineering</span> (Computer Science) from the <span style={{ color: "var(--emphasis)" }}>University of Tsukuba</span>, Japan, in 2023, and my Master's degree from the same institution in 2020. I was a recipient of the Japanese Government <span style={{ color: "var(--accent)" }}>MEXT Scholarship</span> in 2017. Prior to my doctoral studies, I worked as a subcontractor FPGA engineer at <span style={{ color: "var(--emphasis)" }}>Synopsys Inc.</span> on their flagship FPGA emulation system, ZEBU.</p>
+            <p style={{ fontFamily: "'Source Serif 4', serif", fontSize: 16, lineHeight: 1.85, color: "var(--tx-1)", marginTop: 20 }}>At Heidelberg, I designed the <span style={{ color: "var(--accent)" }}>SPARKLE architecture</span> — a massively parallel overlay with 1,024 RISC-V barrel processor cores and 16,384 interleaved hardware threads, delivering 512,000 MIPS on a single FPGA. I am also the inventor of <span style={{ color: "var(--accent)" }}>BRISKI</span>, the first RISC-V softcore to reach 1 GHz on FPGA.</p>
             <div style={{ display: "flex", gap: 12, marginTop: 32, flexWrap: "wrap" }}>
               <a href={SCHOLAR_URL} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: 10, fontFamily: "'JetBrains Mono', monospace", fontSize: 12, letterSpacing: 2, color: "var(--accent)", textDecoration: "none", textTransform: "uppercase", padding: "12px 28px", border: "1px solid rgba(var(--accent-rgb),0.3)", borderRadius: 4, transition: "all 0.3s" }} onMouseEnter={(e) => { e.target.style.background = "rgba(var(--accent-rgb),0.1)"; }} onMouseLeave={(e) => { e.target.style.background = "transparent"; }}>Google Scholar ↗</a>
             </div>
@@ -266,17 +297,17 @@ function AboutPage() {
             </div>
             <div style={{ marginTop: 24, padding: "20px 24px", background: "rgba(var(--accent-rgb),0.03)", border: "1px solid rgba(var(--accent-rgb),0.08)", borderRadius: 4 }}>
               <Label>// Coordinates</Label>
-              <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12, lineHeight: 2.2, color: "rgba(var(--ink-rgb),0.74)" }}>
+              <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12, lineHeight: 2.2, color: "var(--tx-3)" }}>
                 <div>Heidelberg University — ZITI</div><div>Novel Computing Technologies</div>
-                <div style={{ color: "rgba(var(--accent-rgb),0.85)", marginTop: 4 }}>riadh.benabdelhamid@ziti.uni-heidelberg.de</div>
+                <div style={{ color: "var(--ax-2)", marginTop: 4 }}>riadh.benabdelhamid@ziti.uni-heidelberg.de</div>
               </div>
             </div>
             <div style={{ marginTop: 12, padding: "16px 24px", background: "rgba(var(--blue-rgb),0.03)", border: "1px solid rgba(var(--blue-rgb),0.08)", borderRadius: 4 }}>
               <Label>// Education</Label>
-              <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, lineHeight: 2.2, color: "rgba(var(--ink-rgb),0.7)" }}>
-                <div><span style={{ color: "rgba(var(--accent-rgb),0.8)" }}>PhD</span> — Univ. of Tsukuba, 2023 (MEXT Scholar)</div>
-                <div><span style={{ color: "rgba(var(--accent-rgb),0.8)" }}>MSc</span> — Univ. of Tsukuba, 2020 (MEXT Scholar)</div>
-                <div><span style={{ color: "rgba(var(--accent-rgb),0.8)" }}>Eng</span> — National School of Engineering of Tunis, 2010</div>
+              <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, lineHeight: 2.2, color: "var(--tx-4)" }}>
+                <div><span style={{ color: "var(--ax-3)" }}>PhD</span> — Univ. of Tsukuba, 2023 (MEXT Scholar)</div>
+                <div><span style={{ color: "var(--ax-3)" }}>MSc</span> — Univ. of Tsukuba, 2020 (MEXT Scholar)</div>
+                <div><span style={{ color: "var(--ax-3)" }}>Eng</span> — National School of Engineering of Tunis, 2010</div>
               </div>
             </div>
           </div>
@@ -304,10 +335,10 @@ function ProjectList({ projects }) {
               <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 12 }}>
                 <span style={{ fontSize: 20, color: "var(--accent)", opacity: 0.6 }}>{p.icon}</span>
                 <h3 style={{ fontFamily: "'Source Serif 4', serif", fontSize: 20, fontWeight: 600, color: "var(--heading)", margin: 0 }}>{p.title}</h3>
-                {p.note && <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 9, color: "rgba(var(--ink-rgb),0.5)", fontStyle: "italic" }}>{p.note}</span>}
+                {p.note && <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 9, color: "var(--tx-8)", fontStyle: "italic" }}>{p.note}</span>}
               </div>
-              {p.role && <div style={{ marginLeft: 34, marginBottom: 8, fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: "rgba(var(--accent-rgb),0.85)" }}>Role: {p.role}</div>}
-              <p style={{ fontFamily: "'Source Serif 4', serif", fontSize: 15, lineHeight: 1.75, color: "rgba(var(--ink-rgb),0.74)", margin: "0 0 16px 34px" }}>{p.description}</p>
+              {p.role && <div style={{ marginLeft: 34, marginBottom: 8, fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: "var(--ax-2)" }}>Role: {p.role}</div>}
+              <p style={{ fontFamily: "'Source Serif 4', serif", fontSize: 15, lineHeight: 1.75, color: "var(--tx-3)", margin: "0 0 16px 34px" }}>{p.description}</p>
               <div style={{ marginLeft: 34, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
                 {(p.tags || []).map((t) => <Tag key={t}>{t}</Tag>)}
                 {(p.links || []).map((l) => <span key={l.url} style={{ marginLeft: (p.tags || []).length ? 8 : 0 }}><Lnk href={l.url} accent>{l.label} ↗</Lnk></span>)}
@@ -325,7 +356,7 @@ function InterestTags({ interests }) {
   return (
     <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 8 }}>
       {interests.map((t) => (
-        <span key={t} style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12, color: "rgba(var(--ink-rgb),0.64)", padding: "8px 20px", border: "1px solid rgba(var(--accent-rgb),0.08)", borderRadius: 4, transition: "all 0.3s" }} onMouseEnter={(e) => { e.target.style.borderColor = "rgba(var(--accent-rgb),0.3)"; e.target.style.color = "var(--accent)"; }} onMouseLeave={(e) => { e.target.style.borderColor = "rgba(var(--accent-rgb),0.08)"; e.target.style.color = "rgba(var(--ink-rgb),0.64)"; }}>{t}</span>
+        <span key={t} style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12, color: "var(--tx-5)", padding: "8px 20px", border: "1px solid rgba(var(--accent-rgb),0.08)", borderRadius: 4, transition: "all 0.3s" }} onMouseEnter={(e) => { e.target.style.borderColor = "rgba(var(--accent-rgb),0.3)"; e.target.style.color = "var(--accent)"; }} onMouseLeave={(e) => { e.target.style.borderColor = "rgba(var(--accent-rgb),0.08)"; e.target.style.color = "var(--tx-5)"; }}>{t}</span>
       ))}
     </div>
   );
@@ -351,7 +382,7 @@ function ResearchPage() {
           ) : (
             <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(36px, 5vw, 56px)", fontWeight: 400, color: "var(--heading)", lineHeight: 1.15, margin: 0 }}>Many-core <span style={{ color: "var(--accent)" }}>architectures</span><br />on <span style={{ color: "var(--accent)" }}>reconfigurable</span> silicon</h1>
           )}
-          <p style={{ fontFamily: "'Source Serif 4', serif", fontSize: 17, lineHeight: 1.8, color: "rgba(var(--ink-rgb),0.8)", maxWidth: 650, marginTop: 24 }}>{agentic
+          <p style={{ fontFamily: "'Source Serif 4', serif", fontSize: 17, lineHeight: 1.8, color: "var(--tx-2)", maxWidth: 650, marginTop: 24 }}>{agentic
             ? "I build agentic systems that treat chip design and verification as a first-class domain: LLM pipelines that turn natural-language intent into verified RTL, an agent platform that drives a real open-source EDA toolchain and earns trust through machine-generated evidence, and the inspection tooling an agent needs to see what it actually produced. All three are open source."
             : "My research explores the design of massively parallel processor architectures on FPGAs, with a focus on RISC-V barrel processors, overlay systems, high-bandwidth memory integration, and novel interconnect topologies."}</p>
         </Section>
@@ -384,7 +415,7 @@ function PublicationsPage() {
       <Section delay={0.1}>
         <Label>// Publications</Label>
         <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(36px, 5vw, 56px)", fontWeight: 400, color: "var(--heading)", lineHeight: 1.15, margin: 0 }}>Selected <span style={{ color: "var(--accent)" }}>Works</span></h1>
-        <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12, color: "rgba(var(--ink-rgb),0.5)", marginTop: 10 }}>{SCHOLAR_STATS.publications} publications · {SCHOLAR_STATS.citations} citations</p>
+        <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12, color: "var(--tx-8)", marginTop: 10 }}>{SCHOLAR_STATS.publications} publications · {SCHOLAR_STATS.citations} citations</p>
       </Section>
       <Section delay={0.3}>
         <div style={{ display: "flex", gap: 6, marginTop: 20, marginBottom: 8, flexWrap: "wrap" }}>
@@ -401,13 +432,13 @@ function PublicationsPage() {
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
                 <div style={{ flex: 1, paddingRight: 20 }}>
                   <h3 style={{ fontFamily: "'Source Serif 4', serif", fontSize: 17, fontWeight: 600, color: expanded === i ? "var(--heading)" : "rgba(var(--ink-rgb),0.8)", margin: 0, lineHeight: 1.5 }}>{pub.title}</h3>
-                  <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: "rgba(var(--ink-rgb),0.55)", marginTop: 8 }}>{pub.authors} — <span style={{ color: "rgba(var(--accent-rgb),0.8)" }}>{pub.venue}</span> ({pub.year}){pub.accepted && <span style={{ marginLeft: 10, color: "var(--accent)", border: "1px solid rgba(var(--accent-rgb),0.3)", borderRadius: 3, padding: "1px 7px", fontSize: 9, letterSpacing: 1.5, textTransform: "uppercase" }}>Accepted</span>}</div>
+                  <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: "var(--tx-7)", marginTop: 8 }}>{pub.authors} — <span style={{ color: "var(--ax-3)" }}>{pub.venue}</span> ({pub.year}){pub.accepted && <span style={{ marginLeft: 10, color: "var(--accent)", border: "1px solid rgba(var(--accent-rgb),0.3)", borderRadius: 3, padding: "1px 7px", fontSize: 9, letterSpacing: 1.5, textTransform: "uppercase" }}>Accepted</span>}</div>
                 </div>
-                <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 18, color: "rgba(var(--accent-rgb),0.7)", transition: "transform 0.3s", transform: expanded === i ? "rotate(45deg)" : "rotate(0deg)", flexShrink: 0 }}>+</span>
+                <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 18, color: "var(--ax-4)", transition: "transform 0.3s", transform: expanded === i ? "rotate(45deg)" : "rotate(0deg)", flexShrink: 0 }}>+</span>
               </div>
               {expanded === i && (
                 <div style={{ marginTop: 20, animation: "fadeSlideUp 0.4s ease both" }}>
-                  <p style={{ fontFamily: "'Source Serif 4', serif", fontSize: 14, lineHeight: 1.8, color: "rgba(var(--ink-rgb),0.7)", margin: 0 }}>{pub.abstract}</p>
+                  <p style={{ fontFamily: "'Source Serif 4', serif", fontSize: 14, lineHeight: 1.8, color: "var(--tx-4)", margin: 0 }}>{pub.abstract}</p>
                   <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 16, flexWrap: "wrap" }}>
                     {pub.tags.map((t) => <Tag key={t}>{t}</Tag>)}
                     {pub.doi && <a href={pub.doi.startsWith("10.") ? `https://doi.org/${pub.doi}` : pub.doi} target="_blank" rel="noopener noreferrer" style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, letterSpacing: 2, color: "var(--accent)", textDecoration: "none", textTransform: "uppercase", marginLeft: "auto" }} onMouseEnter={(e) => e.target.style.textDecoration = "underline"} onMouseLeave={(e) => e.target.style.textDecoration = "none"} onClick={(e) => e.stopPropagation()}>DOI ↗</a>}
@@ -445,9 +476,9 @@ function AwardsPage() {
             <div style={{ display: "flex", alignItems: "flex-start", gap: 20 }}>
               <div style={{ width: 56, height: 56, borderRadius: 8, flexShrink: 0, background: "linear-gradient(135deg, rgba(var(--accent-rgb),0.12) 0%, rgba(var(--accent-rgb),0.02) 100%)", border: "1px solid rgba(var(--accent-rgb),0.15)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24 }}>{a.icon}</div>
               <div style={{ flex: 1 }}>
-                <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, letterSpacing: 2, color: "rgba(var(--accent-rgb),0.8)", textTransform: "uppercase", marginBottom: 8 }}>{a.date}</div>
+                <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, letterSpacing: 2, color: "var(--ax-3)", textTransform: "uppercase", marginBottom: 8 }}>{a.date}</div>
                 <h3 style={{ fontFamily: "'Source Serif 4', serif", fontSize: 22, fontWeight: 600, color: "var(--heading)", margin: "0 0 12px 0", lineHeight: 1.4 }}>{a.title}</h3>
-                <p style={{ fontFamily: "'Source Serif 4', serif", fontSize: 15, lineHeight: 1.75, color: "rgba(var(--ink-rgb),0.74)", margin: 0 }}>{a.desc}</p>
+                <p style={{ fontFamily: "'Source Serif 4', serif", fontSize: 15, lineHeight: 1.75, color: "var(--tx-3)", margin: 0 }}>{a.desc}</p>
                 {a.links.length > 0 && <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 20 }}>{a.links.map((l, j) => <a key={j} href={l.url} target="_blank" rel="noopener noreferrer" style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, letterSpacing: 1.5, color: l.accent ? "var(--accent)" : "rgba(var(--ink-rgb),0.5)", textDecoration: "none", textTransform: "uppercase", padding: "8px 20px", border: `1px solid ${l.accent ? "rgba(var(--accent-rgb),0.25)" : "rgba(var(--ink-rgb),0.12)"}`, borderRadius: 4, transition: "all 0.3s" }} onMouseEnter={(e) => e.target.style.background = l.accent ? "rgba(var(--accent-rgb),0.1)" : "rgba(var(--ink-rgb),0.05)"} onMouseLeave={(e) => e.target.style.background = "transparent"}>{l.label}</a>)}</div>}
               </div>
             </div>
@@ -469,7 +500,7 @@ function BreakthroughsPage() {
       <Section delay={0.1}>
         <Label>// World Records</Label>
         <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(36px, 5vw, 56px)", fontWeight: 400, color: "var(--heading)", lineHeight: 1.15, margin: 0 }}>Engineering <span style={{ color: "var(--accent)" }}>Breakthroughs</span></h1>
-        <p style={{ fontFamily: "'Source Serif 4', serif", fontSize: 17, lineHeight: 1.8, color: "rgba(var(--ink-rgb),0.8)", maxWidth: 620, marginTop: 20 }}>Record-setting achievements in FPGA-based processor design — pushing the absolute limits of soft processor performance, thread density, and compute throughput.</p>
+        <p style={{ fontFamily: "'Source Serif 4', serif", fontSize: 17, lineHeight: 1.8, color: "var(--tx-2)", maxWidth: 620, marginTop: 20 }}>Record-setting achievements in FPGA-based processor design — pushing the absolute limits of soft processor performance, thread density, and compute throughput.</p>
       </Section>
       <ScanLine delay={0.3} />
       <Section delay={0.4}>
@@ -479,13 +510,13 @@ function BreakthroughsPage() {
               <div style={{ display: "grid", gridTemplateColumns: "160px 1fr", minHeight: 140 }}>
                 <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "24px 16px", background: "rgba(var(--accent-rgb),0.04)", borderRight: "1px solid rgba(var(--accent-rgb),0.08)" }}>
                   <span style={{ fontFamily: "'Playfair Display', serif", fontSize: 24, fontWeight: 600, color: "var(--accent)", lineHeight: 1, textAlign: "center" }}>{b.metric}</span>
-                  <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 8, letterSpacing: 2, color: "rgba(var(--accent-rgb),0.7)", textTransform: "uppercase", marginTop: 6, textAlign: "center", lineHeight: 1.4 }}>{b.metricLabel}</span>
+                  <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 8, letterSpacing: 2, color: "var(--ax-4)", textTransform: "uppercase", marginTop: 6, textAlign: "center", lineHeight: 1.4 }}>{b.metricLabel}</span>
                 </div>
                 <div style={{ padding: "28px 32px", display: "flex", flexDirection: "column", justifyContent: "center" }}>
                   <h3 style={{ fontFamily: "'Source Serif 4', serif", fontSize: 19, fontWeight: 600, color: "var(--heading)", margin: "0 0 8px 0" }}>{b.record}</h3>
-                  <p style={{ fontFamily: "'Source Serif 4', serif", fontSize: 14, lineHeight: 1.7, color: "rgba(var(--ink-rgb),0.7)", margin: "0 0 14px 0" }}>{b.detail}</p>
+                  <p style={{ fontFamily: "'Source Serif 4', serif", fontSize: 14, lineHeight: 1.7, color: "var(--tx-4)", margin: "0 0 14px 0" }}>{b.detail}</p>
                   <Lnk href={b.link} accent>{b.linkLabel} ↗</Lnk>
-                  {b.ref && <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, lineHeight: 1.6, color: "rgba(var(--ink-rgb),0.55)", marginTop: 8, fontStyle: "italic" }}>{b.ref}</span>}
+                  {b.ref && <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, lineHeight: 1.6, color: "var(--tx-7)", marginTop: 8, fontStyle: "italic" }}>{b.ref}</span>}
                 </div>
               </div>
             </div>
@@ -513,9 +544,9 @@ function TalksPage() {
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           {TALKS.map((t, i) => (
             <div key={i} onMouseEnter={() => setHovered(i)} onMouseLeave={() => setHovered(null)} style={{ padding: "32px 36px", background: hovered === i ? "rgba(var(--accent-rgb),0.04)" : "rgba(var(--surface-rgb),0.01)", border: `1px solid ${hovered === i ? "rgba(var(--accent-rgb),0.2)" : "rgba(var(--accent-rgb),0.06)"}`, borderRadius: 6, transition: "all 0.4s ease", transform: hovered === i ? "translateX(4px)" : "none" }}>
-              <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, letterSpacing: 2, color: "rgba(var(--accent-rgb),0.8)", textTransform: "uppercase", marginBottom: 10 }}>{t.venue} · {t.year}</div>
+              <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, letterSpacing: 2, color: "var(--ax-3)", textTransform: "uppercase", marginBottom: 10 }}>{t.venue} · {t.year}</div>
               <h3 style={{ fontFamily: "'Source Serif 4', serif", fontSize: 19, fontWeight: 600, color: "var(--heading)", margin: "0 0 10px 0", lineHeight: 1.4 }}>{t.title}</h3>
-              <p style={{ fontFamily: "'Source Serif 4', serif", fontSize: 14, lineHeight: 1.7, color: "rgba(var(--ink-rgb),0.7)", margin: "0 0 16px 0" }}>{t.description}</p>
+              <p style={{ fontFamily: "'Source Serif 4', serif", fontSize: 14, lineHeight: 1.7, color: "var(--tx-4)", margin: "0 0 16px 0" }}>{t.description}</p>
               <div style={{ display: "flex", alignItems: "center", gap: 18, flexWrap: "wrap" }}>
                 <Lnk href={t.link} accent>{t.linkLabel} ↗</Lnk>
                 {t.link2 && <Lnk href={t.link2}>{t.link2Label} ↗</Lnk>}
@@ -547,7 +578,7 @@ function ContactPage() {
       <Section delay={0.1}>
         <Label>// Contact</Label>
         <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(36px, 5vw, 56px)", fontWeight: 400, color: "var(--heading)", lineHeight: 1.15, margin: 0 }}>Let's <span style={{ color: "var(--accent)" }}>connect</span></h1>
-        <p style={{ fontFamily: "'Source Serif 4', serif", fontSize: 17, lineHeight: 1.8, color: "rgba(var(--ink-rgb),0.74)", maxWidth: 580, marginTop: 20 }}>I welcome inquiries about research collaboration, FPGA architecture design, RISC-V many-core systems, agentic AI systems, and the intersection of reconfigurable hardware and AI agents, as well as speaking engagements.</p>
+        <p style={{ fontFamily: "'Source Serif 4', serif", fontSize: 17, lineHeight: 1.8, color: "var(--tx-3)", maxWidth: 580, marginTop: 20 }}>I welcome inquiries about research collaboration, FPGA architecture design, RISC-V many-core systems, agentic AI systems, and the intersection of reconfigurable hardware and AI agents, as well as speaking engagements.</p>
       </Section>
       <ScanLine delay={0.4} />
       <Section delay={0.5}>
@@ -555,10 +586,10 @@ function ContactPage() {
           <div>
             <Label>// Direct</Label>
             <div style={{ padding: "28px 32px", background: "rgba(var(--accent-rgb),0.03)", border: "1px solid rgba(var(--accent-rgb),0.1)", borderRadius: 6 }}>
-              <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 13, lineHeight: 2.4, color: "rgba(var(--ink-rgb),0.8)" }}>
-                <div><span style={{ color: "rgba(var(--accent-rgb),0.7)", marginRight: 12 }}>email</span> riadh.benabdelhamid<br /><span style={{ marginLeft: 56 }}>@ziti.uni-heidelberg.de</span></div>
-                <div><span style={{ color: "rgba(var(--accent-rgb),0.7)", marginRight: 12 }}>dept.</span> ZITI — Technische Informatik</div>
-                <div><span style={{ color: "rgba(var(--accent-rgb),0.7)", marginRight: 12 }}>group</span> Novel Computing Technologies</div>
+              <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 13, lineHeight: 2.4, color: "var(--tx-2)" }}>
+                <div><span style={{ color: "var(--ax-4)", marginRight: 12 }}>email</span> riadh.benabdelhamid<br /><span style={{ marginLeft: 56 }}>@ziti.uni-heidelberg.de</span></div>
+                <div><span style={{ color: "var(--ax-4)", marginRight: 12 }}>dept.</span> ZITI — Technische Informatik</div>
+                <div><span style={{ color: "var(--ax-4)", marginRight: 12 }}>group</span> Novel Computing Technologies</div>
               </div>
             </div>
           </div>
@@ -568,8 +599,8 @@ function ContactPage() {
               {links.map((l, i) => (
                 <a key={l.label} href={l.url} target="_blank" rel="noopener noreferrer" onMouseEnter={() => setHovered(i)} onMouseLeave={() => setHovered(null)} style={{ display: "flex", alignItems: "center", gap: 16, padding: "12px 20px", borderRadius: 4, background: hovered === i ? "rgba(var(--accent-rgb),0.04)" : "transparent", border: `1px solid ${hovered === i ? "rgba(var(--accent-rgb),0.15)" : "transparent"}`, textDecoration: "none", transition: "all 0.3s ease", transform: hovered === i ? "translateX(6px)" : "none" }}>
                   <span style={{ fontSize: 16, color: "var(--accent)", opacity: 0.5 }}>{l.icon}</span>
-                  <div><div style={{ fontFamily: "'Source Serif 4', serif", fontSize: 15, fontWeight: 600, color: hovered === i ? "var(--heading)" : "rgba(var(--ink-rgb),0.7)" }}>{l.label}</div><div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: "rgba(var(--ink-rgb),0.58)", marginTop: 2 }}>{l.handle}</div></div>
-                  <span style={{ marginLeft: "auto", fontFamily: "'JetBrains Mono', monospace", fontSize: 12, color: "rgba(var(--accent-rgb),0.6)", opacity: hovered === i ? 1 : 0 }}>↗</span>
+                  <div><div style={{ fontFamily: "'Source Serif 4', serif", fontSize: 15, fontWeight: 600, color: hovered === i ? "var(--heading)" : "rgba(var(--ink-rgb),0.7)" }}>{l.label}</div><div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: "var(--tx-6)", marginTop: 2 }}>{l.handle}</div></div>
+                  <span style={{ marginLeft: "auto", fontFamily: "'JetBrains Mono', monospace", fontSize: 12, color: "var(--ax-5)", opacity: hovered === i ? 1 : 0 }}>↗</span>
                 </a>
               ))}
             </div>
@@ -617,7 +648,7 @@ function App() {
         <Nav active={activePage} setActive={setActivePage} theme={theme} toggleTheme={toggleTheme} />
         <main style={{ paddingTop: 140, paddingBottom: 120, paddingLeft: "clamp(24px, 5vw, 80px)", paddingRight: "clamp(24px, 5vw, 80px)" }} key={activePage}>{renderPage()}</main>
         <footer style={{ position: "relative", padding: "32px clamp(24px, 5vw, 80px)", borderTop: "1px solid rgba(var(--accent-rgb),0.06)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, letterSpacing: 2, color: "rgba(var(--ink-rgb),0.5)", textTransform: "uppercase" }}>© 2026 R. Ben Abdelhamid</span>
+          <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, letterSpacing: 2, color: "var(--tx-8)", textTransform: "uppercase" }}>© 2026 R. Ben Abdelhamid</span>
         </footer>
       </div>
     </>
