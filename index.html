@@ -90,6 +90,13 @@ const { useState, useEffect } = React;
 
 const PAGES = ["About", "Research", "Publications", "Awards", "Breakthroughs", "Talks", "Contact"];
 const FPL2025_DOI = "https://doi.ieeecomputersociety.org/10.1109/FPL68686.2025.00046";
+const SCHOLAR_URL = "https://scholar.google.com/citations?user=ox7FJ7gAAAAJ&hl=en";
+
+// Bibliometrics — source of truth is the Google Scholar profile at SCHOLAR_URL.
+// Last synced 2026-09-03. Scholar's own page lists 21 entries; the publication
+// count below excludes a proceedings volume, a thesis and Japanese-language
+// duplicates of papers already listed.
+const SCHOLAR_STATS = { publications: 18, citations: 90, hIndex: 6, i10Index: 2 };
 
 const PUBLICATIONS = [
   { title: "A 1-GHz RISC-V Soft-Core Processor", venue: "IEEE FPL 2026", year: 2026, accepted: true, authors: "R. Ben Abdelhamid, D. Koch", abstract: "This paper presents a RISC-V soft-core processor that sustains a 1 GHz clock frequency on FPGA — the first soft-core processor to reach gigahertz operation on any FPGA technology. The design is an evolution of BRISKI, aggressively optimized and tuned for the latest Versal FPGA family through deep pipelining and a resource-efficient micro-architecture tailored to the Versal fabric. Accepted to the 36th International Conference on Field-Programmable Logic and Applications (FPL 2026).", doi: "", tags: ["RISC-V", "Soft-Core", "1 GHz", "Versal", "FPL"] },
@@ -217,7 +224,7 @@ function Lnk({ href, children, accent }) {
 function StatsRow() {
   return (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 16, margin: "32px 0", maxWidth: 400 }}>
-      {[{ label: "Publications", value: "18" }, { label: "Citations", value: "90" }].map((s) => (
+      {[{ label: "Publications", value: String(SCHOLAR_STATS.publications) }, { label: "Citations", value: String(SCHOLAR_STATS.citations) }].map((s) => (
         <div key={s.label} style={{ padding: "20px 16px", textAlign: "center", background: "rgba(var(--accent-rgb),0.02)", border: "1px solid rgba(var(--accent-rgb),0.08)", borderRadius: 4 }}>
           <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 28, fontWeight: 600, color: "var(--accent)", lineHeight: 1 }}>{s.value}</div>
           <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 9, letterSpacing: 2, color: "rgba(var(--ink-rgb),0.35)", textTransform: "uppercase", marginTop: 8 }}>{s.label}</div>
@@ -249,7 +256,7 @@ function AboutPage() {
             <p style={{ fontFamily: "'Source Serif 4', serif", fontSize: 16, lineHeight: 1.85, color: "rgba(var(--ink-rgb),0.75)", marginTop: 20 }}>I received my <span style={{ color: "var(--accent)" }}>Ph.D. in Engineering</span> (Computer Science) from the <span style={{ color: "var(--emphasis)" }}>University of Tsukuba</span>, Japan, in 2023, and my Master's degree from the same institution in 2020. I was a recipient of the Japanese Government <span style={{ color: "var(--accent)" }}>MEXT Scholarship</span> in 2017. Prior to my doctoral studies, I worked as a subcontractor FPGA engineer at <span style={{ color: "var(--emphasis)" }}>Synopsys Inc.</span> on their flagship FPGA emulation system, ZEBU.</p>
             <p style={{ fontFamily: "'Source Serif 4', serif", fontSize: 16, lineHeight: 1.85, color: "rgba(var(--ink-rgb),0.75)", marginTop: 20 }}>At Heidelberg, I designed the <span style={{ color: "var(--accent)" }}>SPARKLE architecture</span> — a massively parallel overlay with 1,024 RISC-V barrel processor cores and 16,384 interleaved hardware threads, delivering 512,000 MIPS on a single FPGA. I am also the inventor of <span style={{ color: "var(--accent)" }}>BRISKI</span>, the first RISC-V softcore to reach 1 GHz on FPGA.</p>
             <div style={{ display: "flex", gap: 12, marginTop: 32, flexWrap: "wrap" }}>
-              <a href="https://scholar.google.com/citations?user=ox7FJ7gAAAAJ&hl=en" target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: 10, fontFamily: "'JetBrains Mono', monospace", fontSize: 12, letterSpacing: 2, color: "var(--accent)", textDecoration: "none", textTransform: "uppercase", padding: "12px 28px", border: "1px solid rgba(var(--accent-rgb),0.3)", borderRadius: 4, transition: "all 0.3s" }} onMouseEnter={(e) => { e.target.style.background = "rgba(var(--accent-rgb),0.1)"; }} onMouseLeave={(e) => { e.target.style.background = "transparent"; }}>Google Scholar ↗</a>
+              <a href={SCHOLAR_URL} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: 10, fontFamily: "'JetBrains Mono', monospace", fontSize: 12, letterSpacing: 2, color: "var(--accent)", textDecoration: "none", textTransform: "uppercase", padding: "12px 28px", border: "1px solid rgba(var(--accent-rgb),0.3)", borderRadius: 4, transition: "all 0.3s" }} onMouseEnter={(e) => { e.target.style.background = "rgba(var(--accent-rgb),0.1)"; }} onMouseLeave={(e) => { e.target.style.background = "transparent"; }}>Google Scholar ↗</a>
             </div>
           </div>
           <div>
@@ -377,7 +384,7 @@ function PublicationsPage() {
       <Section delay={0.1}>
         <Label>// Publications</Label>
         <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(36px, 5vw, 56px)", fontWeight: 400, color: "var(--heading)", lineHeight: 1.15, margin: 0 }}>Selected <span style={{ color: "var(--accent)" }}>Works</span></h1>
-        <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12, color: "rgba(var(--ink-rgb),0.35)", marginTop: 10 }}>{PUBLICATIONS.length} publications · 90 citations</p>
+        <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12, color: "rgba(var(--ink-rgb),0.35)", marginTop: 10 }}>{SCHOLAR_STATS.publications} publications · {SCHOLAR_STATS.citations} citations · h-index {SCHOLAR_STATS.hIndex}</p>
       </Section>
       <Section delay={0.3}>
         <div style={{ display: "flex", gap: 6, marginTop: 20, marginBottom: 8, flexWrap: "wrap" }}>
@@ -527,7 +534,7 @@ function TalksPage() {
 
 function ContactPage() {
   const links = [
-    { label: "Google Scholar", handle: "Riadh Ben Abdelhamid", icon: "◉", url: "https://scholar.google.com/citations?user=ox7FJ7gAAAAJ&hl=en" },
+    { label: "Google Scholar", handle: "Riadh Ben Abdelhamid", icon: "◉", url: SCHOLAR_URL },
     { label: "LinkedIn", handle: "riadh-ben-abdelhamid", icon: "▣", url: "https://www.linkedin.com/in/riadh-ben-abdelhamid-783581aa/" },
     { label: "GitHub", handle: "riadhbenabdelhamid", icon: "⬡", url: "https://github.com/riadhbenabdelhamid" },
     { label: "ResearchGate", handle: "Riadh-Ben-Abdelhamid", icon: "◈", url: "https://www.researchgate.net/profile/Riadh-Ben-Abdelhamid" },
