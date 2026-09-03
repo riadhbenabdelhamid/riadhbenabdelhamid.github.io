@@ -96,7 +96,7 @@ const SCHOLAR_URL = "https://scholar.google.com/citations?user=ox7FJ7gAAAAJ&hl=e
 // Last synced 2026-09-03. Scholar's own page lists 21 entries; the publication
 // count below excludes a proceedings volume, a thesis and Japanese-language
 // duplicates of papers already listed.
-const SCHOLAR_STATS = { publications: 18, citations: 90, hIndex: 6, i10Index: 2 };
+const SCHOLAR_STATS = { publications: 18, citations: 90 };
 
 const PUBLICATIONS = [
   { title: "A 1-GHz RISC-V Soft-Core Processor", venue: "IEEE FPL 2026", year: 2026, accepted: true, authors: "R. Ben Abdelhamid, D. Koch", abstract: "This paper presents a RISC-V soft-core processor that sustains a 1 GHz clock frequency on FPGA — the first soft-core processor to reach gigahertz operation on any FPGA technology. The design is an evolution of BRISKI, aggressively optimized and tuned for the latest Versal FPGA family through deep pipelining and a resource-efficient micro-architecture tailored to the Versal fabric. Accepted to the 36th International Conference on Field-Programmable Logic and Applications (FPL 2026).", doi: "", tags: ["RISC-V", "Soft-Core", "1 GHz", "Versal", "FPL"] },
@@ -384,7 +384,7 @@ function PublicationsPage() {
       <Section delay={0.1}>
         <Label>// Publications</Label>
         <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(36px, 5vw, 56px)", fontWeight: 400, color: "var(--heading)", lineHeight: 1.15, margin: 0 }}>Selected <span style={{ color: "var(--accent)" }}>Works</span></h1>
-        <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12, color: "rgba(var(--ink-rgb),0.35)", marginTop: 10 }}>{SCHOLAR_STATS.publications} publications · {SCHOLAR_STATS.citations} citations · h-index {SCHOLAR_STATS.hIndex}</p>
+        <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12, color: "rgba(var(--ink-rgb),0.35)", marginTop: 10 }}>{SCHOLAR_STATS.publications} publications · {SCHOLAR_STATS.citations} citations</p>
       </Section>
       <Section delay={0.3}>
         <div style={{ display: "flex", gap: 6, marginTop: 20, marginBottom: 8, flexWrap: "wrap" }}>
